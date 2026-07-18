@@ -2,6 +2,7 @@ import "./App.css";
 import Header from "./components/Header";
 import Scoreboard from "./components/Scoreboard";
 import CardGrid from "./components/CardGrid";
+import { fetchArtData } from "./api/artInstitute";
 
 const artworks = [
   {
@@ -42,6 +43,19 @@ function App() {
       <Header />
       <Scoreboard currentScore={3} bestScore={8} currentRound={1} />
       <CardGrid artworks={artworks} />
+      <button
+        onClick={async () => {
+          try {
+            const apiData = await fetchArtData();
+            console.log(apiData);
+          } catch (err) {
+            console.log(err);
+          }
+        }}
+        type="button"
+      >
+        API Test
+      </button>
     </>
   );
 }
