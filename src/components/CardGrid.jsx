@@ -1,10 +1,10 @@
 import ArtworkCard from "./ArtworkCard";
 
-export default function CardGrid({ artworks }) {
+export default function CardGrid({ artworks, handleCardClick }) {
   return (
     <section className="artwork-cards">
       {artworks.map((art) => (
-        <ArtworkCard art={art} key={art.id} />
+        <ArtworkCard art={art} handleCardClick={handleCardClick} key={art.id} />
       ))}
     </section>
   );

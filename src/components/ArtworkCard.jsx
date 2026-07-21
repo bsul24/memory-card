@@ -1,10 +1,14 @@
-export default function ArtworkCard({ art }) {
+export default function ArtworkCard({ art, handleCardClick }) {
   return (
-    <div className="artwork-card">
+    <button
+      type="button"
+      onClick={() => handleCardClick(art.id)}
+      className="artwork-card"
+    >
       <img src={art.imageUrl} alt={art.altText} />
-      <h2>{art.title}</h2>
-      <p>{art.artist}</p>
-      <p>{art.date}</p>
-    </div>
+      <span>{art.title}</span>
+      <span>{art.artist}</span>
+      <span>{art.date}</span>
+    </button>
   );
 }
