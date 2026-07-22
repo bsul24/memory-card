@@ -3,6 +3,7 @@ import "./App.css";
 import Header from "./components/Header";
 import Scoreboard from "./components/Scoreboard";
 import CardGrid from "./components/CardGrid";
+import ResultPanel from "./components/ResultPanel";
 import { fetchArtData } from "./api/artInstitute";
 
 function shuffleArtworks(artworks) {
@@ -28,6 +29,7 @@ export default function App() {
   const [bestScore, setBestScore] = useState(0);
   const [currentRound, setCurrentRound] = useState(1);
   const [selectedArtIds, setSelectedArtIds] = useState(new Set());
+  const [gamePhase, setGamePhase] = useState("playing");
 
   function requestNewArtworks() {
     setIsLoading(true);
@@ -35,24 +37,41 @@ export default function App() {
     setReloadCount((count) => count + 1);
   }
 
+  function handlePlayAgain() {
+    setCurrentScore(0);
+    setCurrentRound(1);
+    setSelectedArtIds(new Set());
+    setGamePhase("playing");
+    requestNewArtworks();
+  }
+
+  function handleNextRound() {
+    setCurrentRound((prev) => prev + 1);
+    setSelectedArtIds(new Set());
+    setGamePhase("playing");
+    requestNewArtworks();
+  }
+
   function handleCardClick(id) {
     if (selectedArtIds.has(id)) {
-      setCurrentScore(0);
-      setCurrentRound(1);
-      setSelectedArtIds(new Set());
-      requestNewArtworks();
-    } else {
-      if (selectedArtIds.size + 1 === artworks.length) {
-        setCurrentRound((prev) => prev + 1);
-        setSelectedArtIds(new Set());
-        requestNewArtworks();
-      } else {
-        setSelectedArtIds(new Set([...selectedArtIds, id]));
-        setArtworks((prev) => shuffleArtworks(prev));
-      }
-      setCurrentScore((prev) => prev + 1);
-      setBestScore((prev) => Math.max(currentScore + 1, prev));
+      setGamePhase("lost");
+      return;
     }
+
+    const nextScore = currentScore + 1;
+
+    setCurrentScore(nextScore);
+    setBestScore((prev) => Math.max(nextScore, prev));
+
+    const roundCompleted = selectedArtIds.size + 1 === artworks.length;
+
+    if (roundCompleted) {
+      setGamePhase("round-complete");
+      return;
+    }
+
+    setSelectedArtIds((prevIds) => new Set([...prevIds, id]));
+    setArtworks((prevArt) => shuffleArtworks(prevArt));
   }
 
   useEffect(() => {
@@ -67,33 +86,78 @@ export default function App() {
         setIsLoading(false);
       }
     }
+
     loadArtData();
   }, [reloadCount]);
 
-  if (isLoading) {
-    return <h1>Loading artworks...</h1>;
-  }
+  let gameContent;
 
-  if (error) {
-    return (
-      <>
-        <h1>{error.message}</h1>
-        <button type="button" onClick={requestNewArtworks}>
-          Retry
-        </button>
-      </>
+  if (isLoading) {
+    gameContent = (
+      <ResultPanel
+        title="Loading artworks..."
+        message="Preparing a new collection for you."
+      />
+    );
+  } else if (error) {
+    gameContent = (
+      <ResultPanel
+        variant="error"
+        title="Unable to load artworks"
+        message="Check your connection and try again."
+        buttonLabel="Retry"
+        onAction={requestNewArtworks}
+      />
+    );
+  } else if (gamePhase === "lost") {
+    gameContent = (
+      <ResultPanel
+        variant="loss"
+        title="Game Over"
+        message={
+          <>
+            You selected an artwork you had already chosen. You scored{" "}
+            <strong>{currentScore}</strong>{" "}
+            {currentScore === 1 ? "point" : "points"} and reached{" "}
+            <strong>Round {currentRound}</strong>.
+          </>
+        }
+        buttonLabel="Play Again"
+        onAction={handlePlayAgain}
+      />
+    );
+  } else if (gamePhase === "round-complete") {
+    gameContent = (
+      <ResultPanel
+        variant="success"
+        title={`Round ${currentRound} Complete!`}
+        message={
+          <>
+            You selected all {artworks.length} artworks without repeating one.
+            Continue on!
+          </>
+        }
+        buttonLabel={`Start Round ${currentRound + 1}`}
+        onAction={handleNextRound}
+      />
+    );
+  } else {
+    gameContent = (
+      <CardGrid artworks={artworks} handleCardClick={handleCardClick} />
     );
   }
 
   return (
     <>
       <Header />
+
       <Scoreboard
         currentScore={currentScore}
         bestScore={bestScore}
         currentRound={currentRound}
       />
-      <CardGrid artworks={artworks} handleCardClick={handleCardClick} />
+
+      <main className="game-area">{gameContent}</main>
     </>
   );
 }
