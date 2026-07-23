@@ -71,7 +71,7 @@ export default function App() {
   }
 
   function handleResetBestScore() {
-    setBestScore(0);
+    setBestScore(currentScore);
   }
 
   function handleCardClick(id) {
@@ -84,19 +84,20 @@ export default function App() {
       return;
     }
 
+    const nextSelectedIds = new Set(selectedArtIds);
+    nextSelectedIds.add(id);
+
     const nextScore = currentScore + 1;
 
+    setSelectedArtIds(nextSelectedIds);
     setCurrentScore(nextScore);
     setBestScore((prev) => Math.max(nextScore, prev));
 
-    const roundCompleted = selectedArtIds.size + 1 === artworks.length;
-
-    if (roundCompleted) {
+    if (nextSelectedIds.size === artworks.length) {
       setGamePhase("round-complete");
       return;
     }
 
-    setSelectedArtIds((prevIds) => new Set([...prevIds, id]));
     setArtworks((prevArt) => shuffleArtworks(prevArt));
   }
 
