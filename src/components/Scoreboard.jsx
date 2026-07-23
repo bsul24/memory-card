@@ -36,7 +36,7 @@ export default function Scoreboard({
           className="scoreboard__reset"
           type="button"
           onClick={onResetBestScore}
-          disabled={bestScore === 0}
+          disabled={bestScore === 0 || currentScore > 0}
         >
           Reset Best Score
         </button>

@@ -71,7 +71,7 @@ export default function App() {
   }
 
   function handleResetBestScore() {
-    setBestScore(currentScore);
+    setBestScore(0);
   }
 
   function handleCardClick(id) {
