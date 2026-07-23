@@ -23,18 +23,18 @@
   width: min(100% - 40px, var(--content-width));
   min-height: 100vh;
   margin-inline: auto;
-  padding-block: 40px 64px;
+  padding-block: 40px 32px;
 }
 
 /* Header */
 
-header {
+.site-header {
   max-width: 800px;
   margin: 0 auto 32px;
   text-align: center;
 }
 
-header h1 {
+.site-header__title {
   margin: 0;
   color: var(--text-primary);
   font-family: Georgia, "Times New Roman", serif;
@@ -44,8 +44,8 @@ header h1 {
   letter-spacing: -0.04em;
 }
 
-header p {
-  max-width: 680px;
+.site-header__instructions {
+  max-width: 700px;
   margin: 18px auto 0;
   color: var(--text-secondary);
   font-size: clamp(0.95rem, 2vw, 1.1rem);
@@ -56,9 +56,9 @@ header p {
 
 .scoreboard {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 
-  max-width: 720px;
+  max-width: 860px;
   margin: 0 auto 40px;
   overflow: hidden;
 
@@ -68,18 +68,65 @@ header p {
   box-shadow: var(--shadow-small);
 }
 
-.scoreboard p {
-  margin: 0;
-  padding: 16px 20px;
-
-  color: var(--text-primary);
-  text-align: center;
-  font-size: 0.95rem;
-  font-weight: 700;
+.scoreboard__stat {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 14px 16px;
 }
 
-.scoreboard p + p {
+.scoreboard__stat + .scoreboard__stat {
   border-left: 1px solid var(--border);
+}
+
+.scoreboard__label {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.scoreboard__value {
+  color: var(--text-primary);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.scoreboard__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+
+  padding: 9px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.scoreboard__reset {
+  padding: 4px 8px;
+
+  background: none;
+  border: 0;
+
+  color: var(--accent-dark);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.scoreboard__reset:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.scoreboard__reset:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.scoreboard__reset:disabled {
+  color: var(--border-dark);
+  cursor: not-allowed;
 }
 
 /* Main game area */
@@ -97,7 +144,7 @@ header p {
   align-items: stretch;
 }
 
-/* Artwork card */
+/* Artwork cards */
 
 .artwork-card {
   display: grid;
@@ -143,9 +190,7 @@ header p {
   outline-offset: 4px;
 }
 
-/* Artwork image */
-
-.artwork-card img {
+.artwork-card__image {
   width: 100%;
   aspect-ratio: 4 / 3;
   margin-bottom: 6px;
@@ -157,19 +202,9 @@ header p {
   border-radius: 3px;
 }
 
-/*
-  Span order:
-  1. Artwork title
-  2. Artist
-  3. Date
-*/
-
-.artwork-card span {
-  min-width: 0;
-}
-
-.artwork-card span:nth-of-type(1) {
+.artwork-card__title {
   display: -webkit-box;
+  min-width: 0;
   overflow: hidden;
 
   color: var(--text-primary);
@@ -182,8 +217,9 @@ header p {
   -webkit-line-clamp: 2;
 }
 
-.artwork-card span:nth-of-type(2) {
+.artwork-card__artist {
   display: -webkit-box;
+  min-width: 0;
   overflow: hidden;
 
   color: var(--text-secondary);
@@ -195,7 +231,8 @@ header p {
   -webkit-line-clamp: 2;
 }
 
-.artwork-card span:nth-of-type(3) {
+.artwork-card__date {
+  min-width: 0;
   color: var(--accent-dark);
   font-size: 0.82rem;
   font-weight: 700;
@@ -289,12 +326,45 @@ header p {
   outline-offset: 4px;
 }
 
+/* Footer */
+
+.site-footer {
+  max-width: 760px;
+  margin: 56px auto 0;
+  padding-top: 24px;
+
+  border-top: 1px solid var(--border);
+
+  color: var(--text-secondary);
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer a {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+.site-footer a:hover {
+  color: var(--accent);
+}
+
+.site-footer a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 /* Tablet */
 
 @media (max-width: 800px) {
   #root {
     width: min(100% - 28px, var(--content-width));
-    padding-block: 28px 48px;
+    padding-block: 28px;
   }
 
   .artwork-cards {
@@ -307,24 +377,41 @@ header p {
 @media (max-width: 560px) {
   #root {
     width: min(100% - 20px, var(--content-width));
-    padding-block: 24px 40px;
+    padding-block: 24px;
   }
 
-  header {
+  .site-header {
     margin-bottom: 24px;
   }
 
   .scoreboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-bottom: 28px;
   }
 
-  .scoreboard p {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+  .scoreboard__stat {
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
 
-    padding: 12px 6px;
-    font-size: 0.78rem;
+  .scoreboard__stat + .scoreboard__stat {
+    border-left: 0;
+  }
+
+  .scoreboard__stat:nth-child(-n + 2) {
+    border-top: 0;
+  }
+
+  .scoreboard__stat:nth-child(even) {
+    border-left: 1px solid var(--border);
+  }
+
+  .scoreboard__label {
+    font-size: 0.67rem;
+  }
+
+  .scoreboard__value {
+    font-size: 1.15rem;
   }
 
   .game-area {
@@ -341,19 +428,19 @@ header p {
     padding: 8px 8px 12px;
   }
 
-  .artwork-card img {
+  .artwork-card__image {
     aspect-ratio: 1 / 1;
   }
 
-  .artwork-card span:nth-of-type(1) {
+  .artwork-card__title {
     font-size: 0.95rem;
   }
 
-  .artwork-card span:nth-of-type(2) {
+  .artwork-card__artist {
     font-size: 0.76rem;
   }
 
-  .artwork-card span:nth-of-type(3) {
+  .artwork-card__date {
     font-size: 0.72rem;
   }
 
@@ -365,6 +452,10 @@ header p {
   .result-panel p {
     font-size: 0.95rem;
   }
+
+  .site-footer {
+    margin-top: 40px;
+  }
 }
 
 /* Very narrow screens */
@@ -374,7 +465,7 @@ header p {
     grid-template-columns: 1fr;
   }
 
-  .artwork-card img {
+  .artwork-card__image {
     aspect-ratio: 4 / 3;
   }
 }

@@ -5,13 +5,13 @@ export default function ResultPanel({
   onAction,
   variant = "neutral",
 }) {
-  const role = variant === "error" ? "alert" : "status";
+  const isError = variant === "error";
 
   return (
     <section
       className={`result-panel result-panel--${variant}`}
-      role={role}
-      aria-live="polite"
+      role={isError ? "alert" : "status"}
+      aria-live={isError ? "assertive" : "polite"}
     >
       <h2>{title}</h2>
 

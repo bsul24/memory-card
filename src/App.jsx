@@ -4,7 +4,25 @@ import Header from "./components/Header";
 import Scoreboard from "./components/Scoreboard";
 import CardGrid from "./components/CardGrid";
 import ResultPanel from "./components/ResultPanel";
+import Footer from "./components/Footer";
 import { fetchArtData } from "./api/artInstitute";
+
+function getStoredBestScore() {
+  try {
+    const storedScore = localStorage.getItem("museum-memory-best-score");
+
+    if (storedScore === null) {
+      return 0;
+    }
+
+    const parsedScore = Number(storedScore);
+
+    return Number.isFinite(parsedScore) && parsedScore >= 0 ? parsedScore : 0;
+  } catch (err) {
+    console.warn("Unable to read the saved best score: ", err);
+    return 0;
+  }
+}
 
 function shuffleArtworks(artworks) {
   const newArtworks = [...artworks];
@@ -26,7 +44,7 @@ export default function App() {
   const [error, setError] = useState(null);
   const [reloadCount, setReloadCount] = useState(0);
   const [currentScore, setCurrentScore] = useState(0);
-  const [bestScore, setBestScore] = useState(0);
+  const [bestScore, setBestScore] = useState(getStoredBestScore);
   const [currentRound, setCurrentRound] = useState(1);
   const [selectedArtIds, setSelectedArtIds] = useState(new Set());
   const [gamePhase, setGamePhase] = useState("playing");
@@ -52,7 +70,15 @@ export default function App() {
     requestNewArtworks();
   }
 
+  function handleResetBestScore() {
+    setBestScore(0);
+  }
+
   function handleCardClick(id) {
+    if (gamePhase !== "playing") {
+      return;
+    }
+
     if (selectedArtIds.has(id)) {
       setGamePhase("lost");
       return;
@@ -73,6 +99,14 @@ export default function App() {
     setSelectedArtIds((prevIds) => new Set([...prevIds, id]));
     setArtworks((prevArt) => shuffleArtworks(prevArt));
   }
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("museum-memory-best-score", String(bestScore));
+    } catch (err) {
+      console.warn("Unable to save the best score: ", err);
+    }
+  }, [bestScore]);
 
   useEffect(() => {
     async function loadArtData() {
@@ -134,7 +168,7 @@ export default function App() {
         message={
           <>
             You selected all {artworks.length} artworks without repeating one.
-            Continue on!
+            Keep going!
           </>
         }
         buttonLabel={`Start Round ${currentRound + 1}`}
@@ -155,9 +189,14 @@ export default function App() {
         currentScore={currentScore}
         bestScore={bestScore}
         currentRound={currentRound}
+        roundProgress={selectedArtIds.size}
+        totalCards={artworks.length}
+        onResetBestScore={handleResetBestScore}
       />
 
       <main className="game-area">{gameContent}</main>
+
+      <Footer />
     </>
   );
 }
